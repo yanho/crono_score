@@ -87,21 +87,35 @@
       top: 50%;
       transform: translate(-50%, -50%);
       z-index: 10000;
-      width: 100vw;        /* ocupar todo el ancho de la ventana */
+      width: 100vw;
       height: auto;
       max-width: none;
-      max-height: 100vh;   /* limitar a la altura de la ventana si es necesario */
-      border-radius: 0;    /* sin borde redondeado */
-      box-shadow: none;    /* sin sombra */
+      max-height: 100vh;
+      border-radius: 0;
+      box-shadow: none;
       background: transparent;
       pointer-events: none;
       opacity: 0;
-      object-fit: cover;   /* cubrir el ancho manteniendo proporciones */
+      object-fit: cover;
     }
     
     .show-congrats {
       display: block;
       animation: congratsFadeIn 0.4s ease forwards;
+    }
+    
+    /* Animación y estilos para centrar y destacar el Score al terminar */
+    .score-animate {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(50.35);
+      color: #ff3b30; /* rojo vivo */
+      transition: transform 0.45s cubic-bezier(.2,.8,.2,1), color 0.3s ease;
+      z-index: 10002;
+      text-align: center;
+      pointer-events: none;
+      font-size: inherit;
     }
     
     @keyframes congratsFadeIn {
@@ -185,7 +199,10 @@
     
       // Quitar flashes
       overlay.classList.remove("flash-green", "flash-orange", "flash-red");
-
+    
+      // Quitar clase de animación del score si existe
+      scoreEl.classList.remove("score-animate");
+    
       // Ocultar GIF de felicitación si está visible
       hideCongrats();
     }
@@ -197,11 +214,13 @@
         // Resetear score
         score = 0;
         scoreEl.textContent = score;
-
+        // Asegurar que la animación de score previa se elimine al iniciar
+        scoreEl.classList.remove("score-animate");
+    
         // Configurar duración
         duration = customDuration;
         updateTimerDisplay(duration);
-
+    
         // Flash verde inicio
         overlay.classList.remove("flash-orange", "flash-red");
         overlay.classList.add("flash-green");
@@ -222,17 +241,21 @@
                 gameActive = false;
                 overlay.classList.remove("flash-orange");
                 updateTimerDisplay(0);
-
+    
                 // Flash rojo fin
                 overlay.classList.add("flash-red");
+                // Destacar score: mover al centro, agrandar y poner en rojo
+                scoreEl.classList.add("score-animate");
                 // Mostrar GIF de felicitación al terminar
                 showCongrats(5000);
+                // Quitar la clase de animación después del mismo tiempo para restaurar estado
+                setTimeout(() => scoreEl.classList.remove("score-animate"), 5000);
                 setTimeout(() => overlay.classList.remove("flash-red"), 2000);
                 return;
             }
-
+    
             updateTimerDisplay(remaining);
-
+    
             // Flash naranja últimos 10s
             if (remaining <= 10000 && !overlay.classList.contains("flash-orange")) {
                 overlay.classList.add("flash-orange");
