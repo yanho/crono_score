@@ -27,6 +27,7 @@
  
     .panel {
       text-align: center;
+      margin-inline: auto;
     }
  
     h1 {
@@ -81,14 +82,20 @@
 </head>
 <body>
   <div class="panel" id="timerPanel">
-    <h1>Cronómetro</h1>
+    <h1>Time</h1>
     <div class="value" id="timer">30:000</div>
   </div>
 
   <div class="panel" id="scorePanel">
     <h1>Score</h1>
-    <div class="value" id="score">0</div> PTS
+    <div class="value" id="score">0</div>
   </div>
+  <div style="
+    position: relative;
+    font-size: 5rem;
+    top: 15rem;
+    left: -18rem;
+"> PT</div>
 
   <script>
     let score = 0;
@@ -123,50 +130,53 @@
  
     // Iniciar cronómetro
     function startTimer(customDuration) {
-      if (timerRunning) return;
-      timerRunning = true;
-      gameActive = true;
+        if (timerRunning) return;
 
-      // Establecer duración
-      duration = customDuration;
-      endTime = Date.now() + duration;
+        // Resetear score
+        score = 0;
+        scoreEl.textContent = score;
 
-      // Resetear score
-      score = 0;
-      scoreEl.textContent = score;
+        // Configurar duración
+        duration = customDuration;
+        updateTimerDisplay(duration);
 
-      overlay.classList.remove("flash-orange", "flash-red");
- 
-      // Flash verde inicio
-      overlay.classList.add("flash-green");
-      setTimeout(() => overlay.classList.remove("flash-green"), 2000);
- 
-      updateTimerDisplay(duration);
+        // Flash verde inicio
+        overlay.classList.remove("flash-orange", "flash-red");
+        overlay.classList.add("flash-green");
 
-      countdown = setInterval(() => {
-        let remaining = endTime - Date.now();
-if (remaining <= 0) {
-  clearInterval(countdown);
-  timerRunning = false;
-  gameActive = false;
-  overlay.classList.remove("flash-orange");
-  updateTimerDisplay(0);
-  // Flash rojo fin
-  overlay.classList.add("flash-red");
-  setTimeout(() => overlay.classList.remove("flash-red"), 2000);
-  return;
+        // Esperar a que termine el flash (2s) y entonces arrancar
+        setTimeout(() => {
+            overlay.classList.remove("flash-green");
 
+            timerRunning = true;
+            gameActive = true;
+            endTime = Date.now() + duration;
+
+            countdown = setInterval(() => {
+            let remaining = endTime - Date.now();
+            if (remaining <= 0) {
+                clearInterval(countdown);
+                timerRunning = false;
+                gameActive = false;
+                overlay.classList.remove("flash-orange");
+                updateTimerDisplay(0);
+
+                // Flash rojo fin
+                overlay.classList.add("flash-red");
+                setTimeout(() => overlay.classList.remove("flash-red"), 2000);
+                return;
+            }
+
+            updateTimerDisplay(remaining);
+
+            // Flash naranja últimos 10s
+            if (remaining <= 10000 && !overlay.classList.contains("flash-orange")) {
+                overlay.classList.add("flash-orange");
+            }
+            }, 10);
+        }, 2000); // <- espera 2s antes de iniciar
         }
 
-        updateTimerDisplay(remaining);
-
-        // Flash naranja últimos 10s
-        if (remaining <= 10000 && !overlay.classList.contains("flash-orange")) {
-          overlay.classList.add("flash-orange");
-        }
- 
-      }, 10);
-    }
 
     // Mostrar formato SS:MS
     function updateTimerDisplay(ms) {
