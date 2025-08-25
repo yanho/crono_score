@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cronómetro y Score</title>
+  <style>
+    @font-face {
+      font-family: 'Bebas Neue';
+      src: url('fonts/BebasNeue-Regular.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    body {
+      background: #111 url('nito_pantalla.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: white;
+      font-family: 'Bebas Neue', Arial, sans-serif;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      transition: background-color 0.2s;
+    }
+ 
+    .panel {
+      text-align: center;
+    }
+ 
+    h1 {
+      font-size: 7rem;
+      margin-bottom: 20px;
+    }
+ 
+    .value {
+      font-size: 12rem;
+      font-weight: bold;
+      /* Asegurar que el valor use la tipografía de display */
+      font-family: 'Bebas Neue', Arial, sans-serif;
+    }
+ 
+    /* Efectos flash: overlay visible sobre la imagen de fondo */
+    #flashOverlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background-color: transparent;
+    }
+ 
+    /* clases para aplicar al overlay */
+    .flash-green {
+      animation: flashGreen 0.3s alternate 6;
+    }
+ 
+    .flash-red {
+      animation: flashRed 0.3s alternate 6;
+    }
+ 
+    .flash-orange {
+      animation: flashOrange 1s alternate infinite;
+    }
+ 
+    @keyframes flashGreen {
+      from { background-color: rgba(0,255,0,0); }
+      to   { background-color: rgba(0,255,0,0.6); }
+    }
+ 
+    @keyframes flashRed {
+      from { background-color: rgba(255,0,0,0); }
+      to   { background-color: rgba(255,0,0,0.6); }
+    }
+ 
+    @keyframes flashOrange {
+      from { background-color: rgba(255,165,0,0); }
+      to   { background-color: rgba(255,165,0,0.5); }
+    }
+  </style>
+</head>
+<body>
+  <div class="panel" id="timerPanel">
+    <h1>Cronómetro</h1>
+    <div class="value" id="timer">30:000</div>
+  </div>
+
+  <div class="panel" id="scorePanel">
+    <h1>Score</h1>
+    <div class="value" id="score">0</div> PTS
+  </div>
+
+  <script>
+    let score = 0;
+    let countdown;
+    let timerRunning = false;
+    let duration = 30 * 1000; // 🔹 ahora 30 segundos por defecto
+    let endTime;
+    let gameActive = false;
+
+    const timerEl = document.getElementById("timer");
+    const scoreEl = document.getElementById("score");
+    const body = document.body;
+    const overlay = document.getElementById("flashOverlay") || (function(){
+      const d = document.createElement("div");
+      d.id = "flashOverlay";
+      document.body.appendChild(d);
+      return d;
+    })();
+ 
+    // Reinicia todo
+    function resetAll() {
+      clearInterval(countdown);
+      timerRunning = false;
+      gameActive = false;
+      score = 0;
+      scoreEl.textContent = score;
+      updateTimerDisplay(duration);
+
+      // Quitar flashes
+      overlay.classList.remove("flash-green", "flash-orange", "flash-red");
+    }
+ 
+    // Iniciar cronómetro
+    function startTimer(customDuration) {
+      if (timerRunning) return;
+      timerRunning = true;
+      gameActive = true;
+
+      // Establecer duración
+      duration = customDuration;
+      endTime = Date.now() + duration;
+
+      // Resetear score
+      score = 0;
+      scoreEl.textContent = score;
+
+      overlay.classList.remove("flash-orange", "flash-red");
+ 
+      // Flash verde inicio
+      overlay.classList.add("flash-green");
+      setTimeout(() => overlay.classList.remove("flash-green"), 2000);
+ 
+      updateTimerDisplay(duration);
+
+      countdown = setInterval(() => {
+        let remaining = endTime - Date.now();
+if (remaining <= 0) {
+  clearInterval(countdown);
+  timerRunning = false;
+  gameActive = false;
+  overlay.classList.remove("flash-orange");
+  updateTimerDisplay(0);
+  // Flash rojo fin
+  overlay.classList.add("flash-red");
+  setTimeout(() => overlay.classList.remove("flash-red"), 2000);
+  return;
+
+        }
+
+        updateTimerDisplay(remaining);
+
+        // Flash naranja últimos 10s
+        if (remaining <= 10000 && !overlay.classList.contains("flash-orange")) {
+          overlay.classList.add("flash-orange");
+        }
+ 
+      }, 10);
+    }
+
+    // Mostrar formato SS:MS
+    function updateTimerDisplay(ms) {
+      let seconds = String(Math.floor(ms / 1000)).padStart(2, "0");
+      let millis  = String(ms % 1000).padStart(3, "0");
+      timerEl.textContent = `${seconds}:${millis}`;
+    }
+
+    // Manejo de score
+    function updateScore(points) {
+      if (!gameActive) return;
+      score += points;
+      if (score < 0) score = 0;
+      scoreEl.textContent = score;
+    }
+
+    // Teclas
+    document.addEventListener("keydown", (e) => {
+      switch (e.key.toLowerCase()) {
+        case "y": startTimer(30 * 1000); break; // 🔹 30s
+        case "g": startTimer(60 * 1000); break; // 🔹 60s
+        case "r": resetAll(); break;
+        case "i": updateScore(10); break;
+        case "o": updateScore(30); break;
+        case "p": updateScore(50); break;
+        case "j": updateScore(-10); break;
+        case "k": updateScore(-30); break;
+        case "l": updateScore(-50); break;
+      }
+    });
+
+    // Mostrar 30 seg al inicio
+    updateTimerDisplay(duration);
+  </script>
+</body>
+</html>
