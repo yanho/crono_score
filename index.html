@@ -36,7 +36,7 @@
     }
  
     .value {
-      font-size: 12rem;
+      font-size: 15rem;
       font-weight: bold;
       /* Asegurar que el valor use la tipografía de display */
       font-family: 'Bebas Neue', Arial, sans-serif;
@@ -50,33 +50,63 @@
       z-index: 9999;
       background-color: transparent;
     }
- 
+    
     /* clases para aplicar al overlay */
     .flash-green {
       animation: flashGreen 0.3s alternate 6;
     }
- 
+    
     .flash-red {
       animation: flashRed 0.3s alternate 6;
     }
- 
+    
     .flash-orange {
       animation: flashOrange 1s alternate infinite;
     }
- 
+    
     @keyframes flashGreen {
       from { background-color: rgba(0,255,0,0); }
       to   { background-color: rgba(0,255,0,0.6); }
     }
- 
+    
     @keyframes flashRed {
       from { background-color: rgba(255,0,0,0); }
       to   { background-color: rgba(255,0,0,0.6); }
     }
- 
+    
     @keyframes flashOrange {
       from { background-color: rgba(255,165,0,0); }
       to   { background-color: rgba(255,165,0,0.5); }
+    }
+
+    /* Estilos para el GIF de felicitación (ahora full-width, sin sombra ni borde) */
+    #congratsGif {
+      display: none;
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10000;
+      width: 100vw;        /* ocupar todo el ancho de la ventana */
+      height: auto;
+      max-width: none;
+      max-height: 100vh;   /* limitar a la altura de la ventana si es necesario */
+      border-radius: 0;    /* sin borde redondeado */
+      box-shadow: none;    /* sin sombra */
+      background: transparent;
+      pointer-events: none;
+      opacity: 0;
+      object-fit: cover;   /* cubrir el ancho manteniendo proporciones */
+    }
+    
+    .show-congrats {
+      display: block;
+      animation: congratsFadeIn 0.4s ease forwards;
+    }
+    
+    @keyframes congratsFadeIn {
+      from { opacity: 0; transform: translate(-50%, -45%) scale(0.96); }
+      to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     }
   </style>
 </head>
@@ -95,7 +125,10 @@
     font-size: 5rem;
     top: 15rem;
     left: -18rem;
-"> PT</div>
+  "> PT</div>
+
+  <!-- GIF de felicitación (se mostrará cuando el cronómetro termine) -->
+  <img id="congratsGif" src="congratulations-7600.gif" alt="¡Felicidades!">
 
   <script>
     let score = 0;
@@ -114,6 +147,32 @@
       document.body.appendChild(d);
       return d;
     })();
+
+    // Elemento del GIF de felicitación
+    const congratsEl = document.getElementById("congratsGif");
+
+    function showCongrats(durationMs = 5000) {
+      if (!congratsEl) return;
+      congratsEl.classList.add("show-congrats");
+      // asegurar que esté visible (algunas torres de navegador/visualización pueden requerir style)
+      congratsEl.style.display = "block";
+      // ocultar automáticamente después de durationMs
+      setTimeout(() => {
+        hideCongrats();
+      }, durationMs);
+    }
+
+    function hideCongrats() {
+      if (!congratsEl) return;
+      // animación de salida rápida: disminuir opacidad antes de ocultar
+      congratsEl.style.opacity = "0";
+      // esperar el tiempo de la animación antes de none
+      setTimeout(() => {
+        congratsEl.classList.remove("show-congrats");
+        congratsEl.style.display = "none";
+        congratsEl.style.opacity = "";
+      }, 300);
+    }
  
     // Reinicia todo
     function resetAll() {
@@ -123,9 +182,12 @@
       score = 0;
       scoreEl.textContent = score;
       updateTimerDisplay(duration);
-
+    
       // Quitar flashes
       overlay.classList.remove("flash-green", "flash-orange", "flash-red");
+
+      // Ocultar GIF de felicitación si está visible
+      hideCongrats();
     }
  
     // Iniciar cronómetro
@@ -163,6 +225,8 @@
 
                 // Flash rojo fin
                 overlay.classList.add("flash-red");
+                // Mostrar GIF de felicitación al terminar
+                showCongrats(5000);
                 setTimeout(() => overlay.classList.remove("flash-red"), 2000);
                 return;
             }
