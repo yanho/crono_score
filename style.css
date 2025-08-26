@@ -1,0 +1,118 @@
+ @font-face {
+      font-family: 'Bebas Neue';
+      src: url('fonts/BebasNeue-Regular.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    body {
+      background: #111 url('nito_pantalla.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: white;
+      font-family: 'Bebas Neue', Arial, sans-serif;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      transition: background-color 0.2s;
+    }
+ 
+    .panel {
+      text-align: center;
+      margin-inline: auto;
+    }
+ 
+    h1 {
+      font-size: 7rem;
+      margin-bottom: 20px;
+    }
+ 
+    .value {
+      font-size: 15rem;
+      font-weight: bold;
+      /* Asegurar que el valor use la tipografía de display */
+      font-family: 'Bebas Neue', Arial, sans-serif;
+    }
+ 
+    /* Efectos flash: overlay visible sobre la imagen de fondo */
+    #flashOverlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background-color: transparent;
+    }
+    
+    /* clases para aplicar al overlay */
+    .flash-green {
+      animation: flashGreen 0.3s alternate 6;
+    }
+    
+    .flash-red {
+      animation: flashRed 0.3s alternate 6;
+    }
+    
+    .flash-orange {
+      animation: flashOrange 1s alternate infinite;
+    }
+    
+    @keyframes flashGreen {
+      from { background-color: rgba(0,255,0,0); }
+      to   { background-color: rgba(0,255,0,0.6); }
+    }
+    
+    @keyframes flashRed {
+      from { background-color: rgba(255,0,0,0); }
+      to   { background-color: rgba(255,0,0,0.6); }
+    }
+    
+    @keyframes flashOrange {
+      from { background-color: rgba(255,165,0,0); }
+      to   { background-color: rgba(255,165,0,0.5); }
+    }
+
+    /* Estilos para el GIF de felicitación (ahora full-width, sin sombra ni borde) */
+    #congratsGif {
+      display: none;
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10000;
+      width: 100vw;
+      height: auto;
+      max-width: none;
+      max-height: 100vh;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+      pointer-events: none;
+      opacity: 0;
+      object-fit: cover;
+    }
+    
+    .show-congrats {
+      display: block;
+      animation: congratsFadeIn 0.4s ease forwards;
+    }
+    
+    /* Animación y estilos para centrar y destacar el Score al terminar */
+    .score-animate {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(50.35);
+      color: #ff3b30; /* rojo vivo */
+      transition: transform 0.45s cubic-bezier(.2,.8,.2,1), color 0.3s ease;
+      z-index: 10002;
+      text-align: center;
+      pointer-events: none;
+      font-size: inherit;
+    }
+    
+    @keyframes congratsFadeIn {
+      from { opacity: 0; transform: translate(-50%, -45%) scale(0.96); }
+      to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
